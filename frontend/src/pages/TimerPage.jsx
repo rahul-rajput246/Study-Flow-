@@ -251,7 +251,10 @@ export default function TimerPage() {
             ))}
           </div>
 
-          <div className="sf-timer-ring mb-4" style={{ '--progress': `${timerDisplay.pct}%` }}>
+          <div
+            className={`sf-timer-ring mb-4 ${active?.status === 'running' ? 'is-running' : ''}`}
+            style={{ '--progress': `${timerDisplay.pct}%` }}
+          >
             <div>
               <div className="sf-timer-display">{timerDisplay.text}</div>
               <div className="small sf-muted mt-1">{timerDisplay.label}</div>

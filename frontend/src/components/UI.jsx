@@ -22,13 +22,16 @@ export function EmptyState({ icon = 'bi-inbox', title, description, action }) {
 
 export function StatCard({ icon, iconBg = 'rgba(79,70,229,0.12)', iconColor = '#4f46e5', label, value, subtitle }) {
   return (
-    <div className="sf-card p-3 h-100 d-flex align-items-center gap-3">
+    <div
+      className="sf-card sf-card-hover sf-stat-card p-3 p-sm-4 h-100 d-flex align-items-center gap-3"
+      style={{ '--stat-accent': iconColor }}
+    >
       <div className="sf-stat-icon" style={{ background: iconBg, color: iconColor }}>
         <i className={`bi ${icon}`} />
       </div>
       <div className="min-w-0">
-        <div className="small sf-muted">{label}</div>
-        <div className="fs-4 fw-bold lh-sm text-truncate">{value}</div>
+        <div className="small sf-muted fw-medium">{label}</div>
+        <div className="fs-3 fw-bold lh-sm text-truncate sf-display">{value}</div>
         {subtitle && <div className="small sf-muted">{subtitle}</div>}
       </div>
     </div>

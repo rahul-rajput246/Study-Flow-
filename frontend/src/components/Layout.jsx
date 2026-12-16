@@ -9,15 +9,15 @@ const NAV_GROUPS = [
   {
     label: 'Overview',
     items: [
-      { to: '/dashboard', icon: 'bi-grid-1x2', text: 'Dashboard' },
-      { to: '/timer', icon: 'bi-stopwatch', text: 'Study Timer' },
-      { to: '/planner', icon: 'bi-calendar2-week', text: 'Study Planner' },
+      { to: '/dashboard', icon: 'bi-grid-1x2-fill', text: 'Dashboard' },
+      { to: '/timer', icon: 'bi-stopwatch-fill', text: 'Study Timer' },
+      { to: '/planner', icon: 'bi-calendar2-week-fill', text: 'Study Planner' },
     ],
   },
   {
     label: 'Learning',
     items: [
-      { to: '/subjects', icon: 'bi-collection', text: 'Subjects' },
+      { to: '/subjects', icon: 'bi-collection-fill', text: 'Subjects' },
       { to: '/tasks', icon: 'bi-check2-square', text: 'Tasks' },
       { to: '/notes', icon: 'bi-journal-richtext', text: 'Notes & Journal' },
       { to: '/calendar', icon: 'bi-calendar3', text: 'Calendar' },
@@ -28,14 +28,14 @@ const NAV_GROUPS = [
     items: [
       { to: '/goals', icon: 'bi-bullseye', text: 'Goals & Streaks' },
       { to: '/analytics', icon: 'bi-graph-up-arrow', text: 'Analytics' },
-      { to: '/notifications', icon: 'bi-bell', text: 'Notifications' },
+      { to: '/notifications', icon: 'bi-bell-fill', text: 'Notifications' },
     ],
   },
   {
     label: 'Account',
     items: [
-      { to: '/profile', icon: 'bi-person-circle', text: 'Profile & Badges' },
-      { to: '/settings', icon: 'bi-gear', text: 'Settings' },
+      { to: '/profile', icon: 'bi-person-badge-fill', text: 'Profile & Badges' },
+      { to: '/settings', icon: 'bi-sliders', text: 'Settings' },
     ],
   },
 ]
@@ -85,6 +85,8 @@ export default function Layout() {
     .slice(0, 2)
     .toUpperCase()
 
+  const todayLabel = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+
   return (
     <div className="sf-shell">
       <div
@@ -94,9 +96,7 @@ export default function Layout() {
 
       <aside className={`sf-sidebar ${sidebarOpen ? 'open' : ''}`}>
         <NavLink to="/dashboard" className="sf-brand" onClick={() => setSidebarOpen(false)}>
-          <div className="sf-brand-mark">
-            <i className="bi bi-lightning-charge-fill" />
-          </div>
+          <div className="sf-brand-mark"><i className="bi bi-lightning-charge-fill" /></div>
           <span>StudyFlow</span>
         </NavLink>
 
@@ -126,7 +126,7 @@ export default function Layout() {
         </nav>
 
         <div className="p-3 border-top" style={{ borderColor: 'var(--sf-border)' }}>
-          <div className="d-flex align-items-center gap-2 mb-2">
+          <div className="p-2 rounded-3 mb-2 d-flex align-items-center gap-2" style={{ background: 'var(--sf-surface-subtle)' }}>
             {user?.avatar_url ? (
               <img src={user.avatar_url} alt={user.name} className="sf-avatar" />
             ) : (
@@ -134,20 +134,29 @@ export default function Layout() {
             )}
             <div className="min-w-0 flex-grow-1">
               <div className="small fw-semibold text-truncate">{user?.name}</div>
-              <div className="sf-muted text-truncate" style={{ fontSize: '0.75rem' }}>
-                {user?.email}
-              </div>
+              <div className="sf-muted text-truncate" style={{ fontSize: '0.72rem' }}>{user?.email}</div>
             </div>
           </div>
-          <button type="button" className="btn btn-sm btn-sf-subtle w-100" onClick={handleLogout}>
-            <i className="bi bi-box-arrow-right me-1" /> Sign out
-          </button>
+          <div className="d-flex gap-2">
+            <a
+              href="http://127.0.0.1:8000/"
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-sm btn-sf-subtle flex-fill"
+              title="Open Laravel API Console"
+            >
+              <i className="bi bi-hdd-network me-1" /> API
+            </a>
+            <button type="button" className="btn btn-sm btn-sf-subtle flex-fill" onClick={handleLogout}>
+              <i className="bi bi-box-arrow-right me-1" /> Sign out
+            </button>
+          </div>
         </div>
       </aside>
 
       <div className="sf-main">
         <header className="sf-topbar">
-          <div className="d-flex align-items-center gap-2">
+          <div className="d-flex align-items-center gap-3">
             <button
               type="button"
               className="btn btn-sf-subtle btn-sm d-lg-none"
@@ -156,15 +165,17 @@ export default function Layout() {
             >
               <i className="bi bi-list fs-5" />
             </button>
-            <span className="small sf-muted d-none d-sm-inline">
-              Plan Smarter. Study Consistently. Grow Every Day.
-            </span>
+            <div className="d-none d-sm-flex align-items-center gap-2">
+              <span className="badge rounded-pill px-2 py-1 sf-mono" style={{ background: 'var(--sf-surface-subtle)', color: 'var(--sf-text-muted)', fontWeight: 500 }}>
+                <i className="bi bi-calendar3 me-1" />{todayLabel}
+              </span>
+            </div>
           </div>
 
           <div className="d-flex align-items-center gap-2">
-            <NavLink to="/timer" className="btn btn-sm btn-sf-primary">
-              <i className="bi bi-play-fill me-1" />
-              {hasActiveTimer ? 'Active Timer' : 'Start Session'}
+            <NavLink to="/timer" className="btn btn-sm btn-sf-primary px-3">
+              <i className={`bi ${hasActiveTimer ? 'bi-record-circle' : 'bi-play-fill'} me-1`} />
+              {hasActiveTimer ? 'Active Timer' : 'Start Focus'}
             </NavLink>
             <button
               type="button"
@@ -173,10 +184,10 @@ export default function Layout() {
               aria-label="Toggle theme"
               onClick={toggleTheme}
             >
-              <i className={`bi ${theme === 'dark' ? 'bi-sun' : 'bi-moon-stars'}`} />
+              <i className={`bi ${theme === 'dark' ? 'bi-sun-fill' : 'bi-moon-stars-fill'}`} />
             </button>
             <NavLink to="/notifications" className="btn btn-sm btn-sf-subtle position-relative" aria-label="Notifications">
-              <i className="bi bi-bell" />
+              <i className="bi bi-bell-fill" />
               {unread > 0 && (
                 <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
                   {unread > 9 ? '9+' : unread}

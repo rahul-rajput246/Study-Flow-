@@ -96,15 +96,31 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <div>
-          <h3 className="fw-bold mb-0">Welcome back, {user?.name?.split(' ')[0]} 👋</h3>
-          <p className="small sf-muted mb-0">{data.today} · Let&apos;s build steady progress today.</p>
-        </div>
-        <div className="d-flex gap-2 flex-wrap">
-          <Link to="/timer" className="btn btn-sf-primary btn-sm"><i className="bi bi-play-fill me-1" /> Start Timer</Link>
-          <Link to="/planner" className="btn btn-sf-subtle btn-sm"><i className="bi bi-calendar-plus me-1" /> Plan Block</Link>
-          <Link to="/tasks" className="btn btn-sf-subtle btn-sm"><i className="bi bi-plus-lg me-1" /> Add Task</Link>
+      <div className="sf-welcome-banner mb-4">
+        <div className="row align-items-center g-3 position-relative" style={{ zIndex: 1 }}>
+          <div className="col-lg-7">
+            <div className="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2 small fw-semibold" style={{ background: 'rgba(255,255,255,0.16)' }}>
+              <i className="bi bi-fire" /> {data.consistency.current_streak}-day streak · {data.today}
+            </div>
+            <h2 className="fw-bold mb-1">Welcome back, {user?.name?.split(' ')[0]} 👋</h2>
+            <p className="mb-3" style={{ opacity: 0.9 }}>
+              You&apos;ve studied <strong>{formatMinutes(gp.daily_minutes_done)}</strong> of your <strong>{formatMinutes(goal.daily_minutes_target)}</strong> daily goal ({gp.daily_minutes_percent}%).
+            </p>
+            <div className="progress" style={{ height: 8, maxWidth: 360, background: 'rgba(255,255,255,0.22)' }}>
+              <div className="progress-bar bg-white" style={{ width: `${gp.daily_minutes_percent}%` }} />
+            </div>
+          </div>
+          <div className="col-lg-5 d-flex flex-wrap gap-2 justify-content-lg-end">
+            <Link to="/timer" className="btn btn-light fw-semibold" style={{ color: '#4338ca' }}>
+              <i className="bi bi-play-fill me-1" /> Start Timer
+            </Link>
+            <Link to="/planner" className="btn text-white border border-white border-opacity-50" style={{ background: 'rgba(255,255,255,0.12)' }}>
+              <i className="bi bi-calendar-plus me-1" /> Plan Block
+            </Link>
+            <Link to="/tasks" className="btn text-white border border-white border-opacity-50" style={{ background: 'rgba(255,255,255,0.12)' }}>
+              <i className="bi bi-plus-lg me-1" /> Add Task
+            </Link>
+          </div>
         </div>
       </div>
 
