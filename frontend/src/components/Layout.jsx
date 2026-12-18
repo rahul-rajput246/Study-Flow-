@@ -41,7 +41,7 @@ const NAV_GROUPS = [
 ]
 
 export default function Layout() {
-  const { user, logout } = useAuth()
+  const { user, setUser, logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const toast = useToast()
   const navigate = useNavigate()
@@ -72,6 +72,17 @@ export default function Layout() {
     }
   }, [])
 
+  const handleToggleTheme = async () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    toggleTheme()
+    try {
+      const { data } = await api.put('/settings', { theme: next })
+      setUser(data.data)
+    } catch {
+      // keep local toggle if request fails
+    }
+  }
+
   const handleLogout = async () => {
     await logout()
     toast.info('Signed out safely.')
@@ -100,7 +111,7 @@ export default function Layout() {
           <span>StudyFlow</span>
         </NavLink>
 
-        <nav className="flex-grow-1 pb-3">
+        <nav className="sf-sidebar-nav flex-grow-1 pb-2">
           {NAV_GROUPS.map((g) => (
             <div key={g.label}>
               <div className="sf-nav-section">{g.label}</div>
@@ -112,7 +123,7 @@ export default function Layout() {
                   className={({ isActive }) => `sf-nav-link ${isActive ? 'active' : ''}`}
                 >
                   <i className={`bi ${item.icon}`} />
-                  <span className="flex-grow-1">{item.text}</span>
+                  <span className="flex-grow-1 text-truncate">{item.text}</span>
                   {item.to === '/notifications' && unread > 0 && (
                     <span className="badge rounded-pill text-bg-danger">{unread}</span>
                   )}
@@ -125,16 +136,18 @@ export default function Layout() {
           ))}
         </nav>
 
-        <div className="p-3 border-top" style={{ borderColor: 'var(--sf-border)' }}>
-          <div className="p-2 rounded-3 mb-2 d-flex align-items-center gap-2" style={{ background: 'var(--sf-surface-subtle)' }}>
+        <div className="p-2 px-3 pb-3 border-top" style={{ borderColor: 'var(--sf-border)' }}>
+          <div className="sf-user-card p-2 rounded-3 mb-2 d-flex align-items-center gap-2">
             {user?.avatar_url ? (
               <img src={user.avatar_url} alt={user.name} className="sf-avatar" />
             ) : (
               <span className="sf-avatar">{initials}</span>
             )}
-            <div className="min-w-0 flex-grow-1">
+            <div className="min-w-0 flex-grow-1 overflow-hidden">
               <div className="small fw-semibold text-truncate">{user?.name}</div>
-              <div className="sf-muted text-truncate" style={{ fontSize: '0.72rem' }}>{user?.email}</div>
+              <div className="sf-muted text-truncate" style={{ fontSize: '0.7rem' }} title={user?.email}>
+                {user?.email}
+              </div>
             </div>
           </div>
           <div className="d-flex gap-2">
@@ -166,7 +179,7 @@ export default function Layout() {
               <i className="bi bi-list fs-5" />
             </button>
             <div className="d-none d-sm-flex align-items-center gap-2">
-              <span className="badge rounded-pill px-2 py-1 sf-mono" style={{ background: 'var(--sf-surface-subtle)', color: 'var(--sf-text-muted)', fontWeight: 500 }}>
+              <span className="sf-date-chip sf-mono">
                 <i className="bi bi-calendar3 me-1" />{todayLabel}
               </span>
             </div>
@@ -180,11 +193,11 @@ export default function Layout() {
             <button
               type="button"
               className="btn btn-sm btn-sf-subtle"
-              title="Toggle theme"
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-label="Toggle theme"
-              onClick={toggleTheme}
+              onClick={handleToggleTheme}
             >
-              <i className={`bi ${theme === 'dark' ? 'bi-sun-fill' : 'bi-moon-stars-fill'}`} />
+              <i className={`bi ${theme === 'dark' ? 'bi-sun-fill text-warning' : 'bi-moon-stars-fill'}`} />
             </button>
             <NavLink to="/notifications" className="btn btn-sm btn-sf-subtle position-relative" aria-label="Notifications">
               <i className="bi bi-bell-fill" />

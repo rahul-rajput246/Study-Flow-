@@ -21,16 +21,30 @@
       --warn: #f59e0b;
       --danger: #f43f5e;
     }
+    :root[data-theme='light'] {
+      --bg: #eef1f6;
+      --surface: #ffffff;
+      --surface-2: #f3f5fa;
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #5b667a;
+      --primary: #4f46e5;
+      --accent: #0ea5e9;
+      --ok: #059669;
+      --warn: #d97706;
+      --danger: #e11d48;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background:
-        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.18), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14), transparent 34%),
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.1), transparent 34%),
         var(--bg);
       color: var(--text);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
       line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
     .container { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
     .topbar {
@@ -83,7 +97,7 @@
       display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px;
     }
     .card {
-      background: linear-gradient(180deg, rgba(21, 31, 51, 0.72), rgba(15, 22, 38, 0.88));
+      background: var(--surface);
       border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px;
       backdrop-filter: blur(10px);
     }
@@ -138,7 +152,8 @@
           <div class="brand-sub">Laravel {{ $laravelVersion }} · Sanctum SPA Backend</div>
         </div>
       </a>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button type="button" id="themeToggle" class="btn btn-ghost" style="cursor:pointer;">☀ Light</button>
         <a href="/up" class="btn btn-ghost">Health Check (/up)</a>
         <a href="{{ $frontendUrl }}" class="btn btn-primary">Open StudyFlow App →</a>
       </div>
@@ -227,5 +242,20 @@
       <span>Server time (UTC): {{ now('UTC')->format('Y-m-d H:i:s') }}</span>
     </footer>
   </div>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      function apply(mode) {
+        root.setAttribute('data-theme', mode);
+        localStorage.setItem('sf_api_theme', mode);
+        if (btn) btn.textContent = mode === 'dark' ? '☀ Light' : '🌙 Dark';
+      }
+      apply(localStorage.getItem('sf_api_theme') || 'dark');
+      btn?.addEventListener('click', function () {
+        apply(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+    })();
+  </script>
 </body>
 </html>

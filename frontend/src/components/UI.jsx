@@ -114,6 +114,14 @@ export function formatSeconds(secs = 0) {
   return [h, m, sec].map((v) => String(v).padStart(2, '0')).join(':')
 }
 
+export function toLocalDateStr(d = new Date()) {
+  const dt = d instanceof Date ? d : new Date(d)
+  const y = dt.getFullYear()
+  const m = String(dt.getMonth() + 1).padStart(2, '0')
+  const day = String(dt.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
 export function formatDateShort(iso) {
   if (!iso) return '—'
   const d = new Date(iso)

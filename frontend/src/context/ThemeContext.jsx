@@ -1,25 +1,42 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 
 const ThemeContext = createContext(null)
+
+function applyDomTheme(next) {
+  document.documentElement.setAttribute('data-theme', next)
+  document.documentElement.setAttribute('data-bs-theme', next)
+  document.body?.setAttribute('data-theme', next)
+  document.body?.setAttribute('data-bs-theme', next)
+  document.documentElement.style.colorScheme = next
+}
 
 export function ThemeProvider({ children }) {
   const [theme, setThemeState] = useState(() => {
     const saved = localStorage.getItem('sf_theme')
-    if (saved === 'dark' || saved === 'light') return saved
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    return saved === 'dark' || saved === 'light' ? saved : 'light'
   })
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    document.documentElement.setAttribute('data-bs-theme', theme)
+    applyDomTheme(theme)
     localStorage.setItem('sf_theme', theme)
   }, [theme])
 
-  const setTheme = (next) => {
-    if (next === 'light' || next === 'dark') setThemeState(next)
-  }
+  const setTheme = useCallback((next) => {
+    if (next === 'light' || next === 'dark') {
+      applyDomTheme(next)
+      localStorage.setItem('sf_theme', next)
+      setThemeState(next)
+    }
+  }, [])
 
-  const toggleTheme = () => setThemeState((t) => (t === 'dark' ? 'light' : 'dark'))
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark'
+      applyDomTheme(next)
+      localStorage.setItem('sf_theme', next)
+      return next
+    })
+  }, [])
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>

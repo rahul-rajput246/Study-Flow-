@@ -231,9 +231,20 @@ export default function NotesPage() {
         </div>
 
         <div className="col-lg-7">
-          <div className="sf-card p-4 h-100">
+          <div className="sf-card p-4 h-100 d-flex flex-column">
             {!selected ? (
-              <EmptyState icon="bi-journal-richtext" title="Select or create a note" description="Supports Markdown formatting with safe XSS-free preview." />
+              <div className="my-auto">
+                <EmptyState
+                  icon="bi-journal-richtext"
+                  title="Select or create a note"
+                  description="Write structured Markdown notes with headings, code blocks, tags, and safe live preview."
+                  action={
+                    <button type="button" className="btn btn-sf-primary btn-sm px-3" onClick={startNew}>
+                      <i className="bi bi-plus-lg me-1" /> Create New Note
+                    </button>
+                  }
+                />
+              </div>
             ) : (
               <form onSubmit={handleSave}>
                 <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">

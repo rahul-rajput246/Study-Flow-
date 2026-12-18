@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api, { extractErrorMessage } from '../api/client'
-import { ConfirmModal, EmptyState, LoadingSpinner, PriorityBadge, StatusBadge } from '../components/UI'
+import { ConfirmModal, EmptyState, LoadingSpinner, PriorityBadge, StatusBadge, toLocalDateStr } from '../components/UI'
 import { useToast } from '../context/ToastContext'
 
 const EMPTY_FORM = {
   title: '',
   subject_id: '',
   topic_id: '',
-  scheduled_date: new Date().toISOString().slice(0, 10),
+  scheduled_date: toLocalDateStr(new Date()),
   start_time: '09:00',
   end_time: '10:00',
   priority: 'medium',
@@ -23,7 +23,7 @@ export default function PlannerPage() {
   const [topics, setTopics] = useState([])
   const [loading, setLoading] = useState(true)
   const [view, setView] = useState('week')
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().slice(0, 10))
+  const [selectedDate, setSelectedDate] = useState(() => toLocalDateStr(new Date()))
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(EMPTY_FORM)
@@ -36,14 +36,14 @@ export default function PlannerPage() {
     if (view === 'month') {
       const start = new Date(d.getFullYear(), d.getMonth(), 1)
       const end = new Date(d.getFullYear(), d.getMonth() + 1, 0)
-      return { from: start.toISOString().slice(0, 10), to: end.toISOString().slice(0, 10) }
+      return { from: toLocalDateStr(start), to: toLocalDateStr(end) }
     }
     const day = d.getDay() || 7
     const start = new Date(d)
     start.setDate(d.getDate() - (day - 1))
     const end = new Date(start)
     end.setDate(start.getDate() + 6)
-    return { from: start.toISOString().slice(0, 10), to: end.toISOString().slice(0, 10) }
+    return { from: toLocalDateStr(start), to: toLocalDateStr(end) }
   }, [selectedDate, view])
 
   const load = useCallback(async () => {

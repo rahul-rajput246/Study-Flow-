@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import api, { extractErrorMessage } from '../api/client'
-import { formatSeconds, LoadingSpinner, StatusBadge } from '../components/UI'
+import { EmptyState, formatSeconds, LoadingSpinner, StatusBadge } from '../components/UI'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 
@@ -231,16 +231,16 @@ export default function TimerPage() {
   if (loading) return <LoadingSpinner label="Syncing timer state..." />
 
   return (
-    <div className="row g-4">
+    <div className="row g-4 align-items-stretch">
       <div className="col-lg-7">
-        <div className="sf-card p-4 text-center">
-          <div className="d-flex justify-content-center gap-2 mb-4 flex-wrap">
+        <div className="sf-card p-4 p-md-5 text-center h-100">
+          <div className="sf-segmented mb-4">
             {['pomodoro', 'countdown', 'stopwatch'].map((m) => (
               <button
                 key={m}
                 type="button"
                 disabled={Boolean(active)}
-                className={`btn btn-sm text-capitalize ${(active?.mode || mode) === m ? 'btn-sf-primary' : 'btn-sf-subtle'}`}
+                className={`sf-seg-btn text-capitalize ${(active?.mode || mode) === m ? 'active' : ''}`}
                 onClick={() => {
                   setMode(m)
                   if (m === 'pomodoro') setPlannedMinutes(user?.pomodoro_focus_minutes || 25)
@@ -255,7 +255,7 @@ export default function TimerPage() {
             className={`sf-timer-ring mb-4 ${active?.status === 'running' ? 'is-running' : ''}`}
             style={{ '--progress': `${timerDisplay.pct}%` }}
           >
-            <div>
+            <div className="sf-timer-inner">
               <div className="sf-timer-display">{timerDisplay.text}</div>
               <div className="small sf-muted mt-1">{timerDisplay.label}</div>
             </div>
@@ -292,13 +292,17 @@ export default function TimerPage() {
                     onChange={(e) => setPlannedMinutes(Number(e.target.value))}
                   />
                   {mode === 'pomodoro' && (
-                    <div className="d-flex gap-2 mt-2">
-                      <button type="button" className="btn btn-sm btn-sf-subtle" onClick={() => setBreakLeftSec((user?.pomodoro_short_break_minutes || 5) * 60)}>
-                        Short Break ({user?.pomodoro_short_break_minutes || 5}m)
-                      </button>
-                      <button type="button" className="btn btn-sm btn-sf-subtle" onClick={() => setBreakLeftSec((user?.pomodoro_long_break_minutes || 15) * 60)}>
-                        Long Break ({user?.pomodoro_long_break_minutes || 15}m)
-                      </button>
+                    <div className="row g-2 mt-1">
+                      <div className="col-6">
+                        <button type="button" className="btn btn-sm btn-sf-subtle w-100" onClick={() => setBreakLeftSec((user?.pomodoro_short_break_minutes || 5) * 60)}>
+                          Short Break ({user?.pomodoro_short_break_minutes || 5}m)
+                        </button>
+                      </div>
+                      <div className="col-6">
+                        <button type="button" className="btn btn-sm btn-sf-subtle w-100" onClick={() => setBreakLeftSec((user?.pomodoro_long_break_minutes || 15) * 60)}>
+                          Long Break ({user?.pomodoro_long_break_minutes || 15}m)
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -354,10 +358,16 @@ export default function TimerPage() {
       </div>
 
       <div className="col-lg-5">
-        <div className="sf-card p-3 h-100">
-          <h5 className="fw-semibold px-2 pt-2 mb-3">Recent Sessions</h5>
+        <div className="sf-card p-3 p-md-4 h-100 d-flex flex-column">
+          <h5 className="fw-bold mb-3">Recent Sessions</h5>
           {history.length === 0 ? (
-            <p className="small sf-muted px-2">Complete your first session to build your study log and streak.</p>
+            <div className="my-auto">
+              <EmptyState
+                icon="bi-clock-history"
+                title="No sessions recorded yet"
+                description="Start a Pomodoro, countdown, or stopwatch session to build your study log and streak."
+              />
+            </div>
           ) : (
             <ul className="list-group list-group-flush">
               {history.map((s) => (

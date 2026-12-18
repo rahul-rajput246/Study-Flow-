@@ -4,6 +4,7 @@ import api, { extractErrorMessage } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { useToast } from '../context/ToastContext'
+import { toLocalDateStr } from '../components/UI'
 
 const DAY_LABELS = [
   [1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun'],
@@ -60,7 +61,7 @@ export default function SettingsPage() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `studyflow-export-${new Date().toISOString().slice(0, 10)}.json`
+      a.download = `studyflow-export-${toLocalDateStr(new Date())}.json`
       a.click()
       URL.revokeObjectURL(url)
       toast.success('Export downloaded.')
